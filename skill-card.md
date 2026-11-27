@@ -1,5 +1,7 @@
 ## Description: <br>
-Yzl Aiot lets agents read YZL-AIoT sensor data and send control commands to supported cloud-connected devices through the YZL open API. <br>
+Yzl Aiot is the entry point for the YZL-AIoT platform (aiot.yzlkj.com). It routes agents to the northbound integration skill (`yzl-aiot-north`), the southbound device-side C SDK skill (`yzl-aiot-south`), or the legacy open platform skill (`yzl-open-api`, open.yzlkj.com). <br>
+
+When a user says "load yzl-aiot", the entry skill loads both the northbound and southbound skills before answering. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -9,40 +11,34 @@ This skill is ready for commercial/non-commercial use. <br>
 ### License/Terms of Use: <br>
 MIT-0 <br>
 
-
 ## Use Case: <br>
-External users and device operators use this skill to inspect YZL-AIoT device status, retrieve soil moisture, temperature, level, and history data, and issue authorized control commands such as opening or closing supported valves. <br>
+Device operators, integrators, and developers use this entry skill to discover which YZL-AIoT skill applies to their task, install the right one, and understand platform boundaries between aiot.yzlkj.com (northbound/southbound) and the legacy open.yzlkj.com Open API. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
 
 ## Known Risks and Mitigations: <br>
-Risk: The skill can directly open or close real valves from broad natural-language commands without a confirmation step. <br>
-Mitigation: Use it only with API keys scoped to authorized devices, verify the target device before issuing commands, and require operator confirmation for valve actions. <br>
-Risk: A broadly scoped YZLIOT_API_KEY could allow unintended access to sensor data or physical device control. <br>
-Mitigation: Store the API key only in the runtime environment and use the least-privileged key available for the intended device set. <br>
-Risk: Exceeding the YZL open API rate limits (for example 6 requests / 30 s for history, 2 requests / 5 s for commands, concurrency 2) or repeatedly returning non-zero status codes from the same IP can trigger the platform's automatic protection and a PERMANENT IP ban. <br>
-Mitigation: Keep every request rate strictly below the published limits, never exceed concurrency 2, use exponential backoff (1s/2s/4s) instead of retrying in a burst, and ensure the API key is valid to avoid repeated 401 responses. <br>
-Risk: Polling loops that re-query full device details can multiply requests against the device detail endpoint. <br>
-Mitigation: Use `/open/device/all` with `latestModificationTime` for incremental sync first, then fetch details only for changed devices, and keep polling intervals at 5/10/30 minutes. <br>
-
+Risk: The entry skill may be mistaken for a data or control skill. <br>
+Mitigation: It only routes and documents; actual data access and device control live in the northbound, southbound, or legacy skills, each with their own credentials and limits. <br>
+Risk: Legacy 1.x commands remain available as a compatibility layer and only work against open.yzlkj.com. <br>
+Mitigation: `python tool.py status` / `migrate` explain the boundary; the compatibility layer is removed in 3.0.0. <br>
+Risk: Users may load only the entry skill and miss the northbound/southbound details. <br>
+Mitigation: The skill instructs the agent to load `yzl-aiot-north` and `yzl-aiot-south` for a generic "load yzl-aiot" request. <br>
 
 ## Reference(s): <br>
 - [ClawHub release page](https://clawhub.ai/yzlkj/yzl-aiot) <br>
-- [YZL open API endpoint](https://open.yzlkj.com) <br>
-- [YZL open API documentation](https://cn6l1w4yn0.apifox.cn) <br>
-- [YZL official website](https://www.yzlkj.com) <br>
+- [YZL AIoT platform](https://aiot.yzlkj.com) <br>
+- [Legacy open platform](https://open.yzlkj.com) <br>
 - Contact: 089836692518 / 18689850608 <br>
 
-
 ## Skill Output: <br>
-**Output Type(s):** [Text, Shell commands, Guidance] <br>
-**Output Format:** [Plain text and Markdown with inline shell commands] <br>
+**Output Type(s):** [Text, Guidance, Shell commands] <br>
+**Output Format:** [Plain text and Markdown] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Requires Python 3 (run with `python`, or `python3` where only that exists) and YZLIOT_API_KEY; outputs may reflect live device state and command results.] <br>
+**Other Properties Related to Output:** [Requires python for the bundled tool.py (status/migrate/check-update and the 1.x compatibility layer).] <br>
 
 ## Skill Version(s): <br>
-1.2.1 (source: server release metadata and artifact _meta.json) <br>
+2.0.0 (source: server release metadata and artifact _meta.json) <br>
 
 ## Ethical Considerations: <br>
 Users should evaluate whether this skill is appropriate for their environment, review any generated or modified files before relying on them, and apply their organization's safety, security, and compliance requirements before deployment. <br>
