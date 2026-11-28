@@ -38,7 +38,7 @@ Mitigation: The skill instructs the agent to load `yzl-aiot-north` and `yzl-aiot
 **Other Properties Related to Output:** [Requires python for the bundled tool.py (status/migrate/check-update and the 1.x compatibility layer).] <br>
 
 ## Skill Version(s): <br>
-2.0.0 (source: server release metadata and artifact _meta.json) <br>
+2.0.1 (source: server release metadata and artifact _meta.json) <br>
 
 ## Ethical Considerations: <br>
 Users should evaluate whether this skill is appropriate for their environment, review any generated or modified files before relying on them, and apply their organization's safety, security, and compliance requirements before deployment. <br>
